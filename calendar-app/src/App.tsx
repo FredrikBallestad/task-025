@@ -12,19 +12,23 @@ const MONTHS = [
   "Juli","August","September","Oktober","November","Desember"
 ];
 
+const Countries = [
+  "NO", "AU", "DK"
+];
+
 export default function App() {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
+  const [country, setCountry] = useState("NO")
   const [month, setMonth] = useState(now.getMonth() + 1); 
   const [data, setData] = useState<Holiday[] | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Hent helligdager når år endrer seg
   useEffect(() => {
     const fetchYear = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`https://date.nager.at/api/v3/publicholidays/${year}/NO`);
+        const res = await fetch(`https://date.nager.at/api/v3/publicholidays/${year}/${country}`);
         const json: Holiday[] = await res.json();
         setData(json);
       } finally {
@@ -32,14 +36,12 @@ export default function App() {
       }
     };
     fetchYear();
-  }, [year]);
+  }, [year, country]);
 
-  // Filtrer på valgt måned (vi bruker substring for å unngå tidssone-trøbbel)
   const holidaysThisMonth = (data ?? []).filter(
     (h) => Number(h.date.slice(5, 7)) === month
   );
 
-  // Piltaster
   const prevMonth = () => {
     if (month === 1) {
       setMonth(12);
@@ -57,7 +59,6 @@ export default function App() {
     }
   };
 
-  // Enkle kontroller (native <select>/<input> inni Chakra-bokser for å unngå v3-API-endringer)
   return (
     <Box maxW="xl" mx="auto" p={6}>
       <Heading size="md" textAlign="center" mb={4}>
@@ -75,6 +76,18 @@ export default function App() {
           >
             {MONTHS.map((name, i) => (
               <option key={name} value={i + 1}>{name}</option>
+            ))}
+          </select>
+        </Box>
+
+        <Box as="label">
+          <Box as="span" mr={2}>Land:</Box>
+          <select
+            value={country}
+            onChange={(e) => setCountry((e.target.value))}
+          >
+            {Countries.map((code) => (
+              <option key={code} value={code}>{code}</option>
             ))}
           </select>
         </Box>
